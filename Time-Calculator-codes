@@ -1,0 +1,51 @@
+def add_time(start, duration, starting_day=None):
+    days_of_week = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ]
+
+    time_part, period = start.split()
+    start_hour, start_minute = map(int, time_part.split(":"))
+    dur_hour, dur_minute = map(int, duration.split(":"))
+
+    if period == "PM" and start_hour != 12:
+        start_hour += 12
+    elif period == "AM" and start_hour == 12:
+        start_hour = 0
+
+    total_minutes = start_minute + dur_minute
+    extra_hours = total_minutes // 60
+    final_minute = total_minutes % 60
+
+    total_hours = start_hour + dur_hour + extra_hours
+    days_later = total_hours // 24
+    final_24_hour = total_hours % 24
+
+    if final_24_hour >= 12:
+        final_period = "PM"
+    else:
+        final_period = "AM"
+
+    final_12_hour = final_24_hour % 12
+    if final_12_hour == 0:
+        final_12_hour = 12
+
+    new_time = f"{final_12_hour}:{final_minute:02d} {final_period}"
+
+    if starting_day:
+        day_index = days_of_week.index(starting_day.capitalize())
+        new_day_index = (day_index + days_later) % 7
+        new_day = days_of_week[new_day_index]
+        new_time += f", {new_day}"
+
+    if days_later == 1:
+        new_time += " (next day)"
+    elif days_later > 1:
+        new_time += f" ({days_later} days later)"
+
+    return new_time
